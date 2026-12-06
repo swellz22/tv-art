@@ -126,6 +126,14 @@ function show() {
   img.src = url;
 }
 
+// The TV browser only allows full screen after a key press or click (the remote's OK).
+function goFull() {
+  var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
+  if (f && !(document.fullscreenElement || document.webkitFullscreenElement)) { try { f.call(d); } catch (e) {} }
+}
+document.addEventListener("keydown", goFull);
+document.addEventListener("click", goFull);
+
 fetchWeather(show);
 setInterval(fetchWeather, WEATHER_MS);
 setInterval(show, ROTATE_MS);
