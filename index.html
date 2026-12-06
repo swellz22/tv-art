@@ -177,9 +177,11 @@ if (/still/.test(location.search)) {
 
 // Frame style: ?frame=<style> forces one; otherwise matched to the painting's culture and period.
 var FRAME_STYLES = ["walnut", "gilded", "gallery", "oak", "silver", "japanese"];
+var DEFAULT_FRAME = "japanese";   // owner's choice; "auto" matches frame to each painting
 function frameFor(id, w) {
   var forced = (location.search.match(/[?&]frame=([a-z]+)/) || [])[1];
   if (forced && FRAME_STYLES.indexOf(forced) >= 0) return forced;
+  if (DEFAULT_FRAME !== "auto") return DEFAULT_FRAME;
   var c = w.c || "", a = w.a || "", year = parseInt((w.d || "").replace(/[^0-9]/g, " ").trim().split(" ")[0], 10);
   if (/Japan|China|Korea/.test(c) || /Hokusai|Hiroshige|Kōrin|Korin|Mitsuoki|Utamaro|Hasui|Yoshida/.test(a)) return "japanese";
   if (/Persia|Mughal|Ottoman|India|Tibet|Byzantium|Egypt/.test(c)) return "gilded";
