@@ -5,27 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Art Mode</title>
 <style>
+  /* Matte "wall" colour matched to the living-room wall, so the painting looks hung on it. */
   html, body { margin: 0; height: 100%; background: #0b0a09; overflow: hidden; cursor: none; }
-  .layer { position: absolute; inset: 0; top: 0; left: 0; right: 0; bottom: 0; opacity: 0; transition: opacity 3s ease; }
+  .layer { position: absolute; inset: 0; top: 0; left: 0; right: 0; bottom: 0; opacity: 0; transition: opacity 3s ease;
+           background: #cbc2b2; }
   .layer.show { opacity: 1; }
-  .backdrop { position: absolute; top: -5%; left: -5%; width: 110%; height: 110%;
-              background-size: cover; background-position: center; filter: blur(40px) brightness(0.35) saturate(1.2); }
-  .frame { position: absolute; top: 6%; left: 6%; width: 88%; height: 80%;
+  .backdrop { display: none; }
+  .frame { position: absolute; top: 6%; left: 8%; width: 84%; height: 74%;
            background-size: contain; background-repeat: no-repeat; background-position: center;
-           filter: drop-shadow(0 20px 40px rgba(0,0,0,0.6)); }
-  .caption { position: absolute; left: 6%; right: 6%; bottom: 4%; display: flex; justify-content: space-between;
-             align-items: flex-end; font-family: Georgia, "Times New Roman", serif; color: rgba(255,250,240,0.85); }
-  .title { font-size: 26px; font-style: italic; }
-  .artist { font-size: 18px; opacity: 0.75; margin-top: 4px; font-family: Helvetica, Arial, sans-serif; letter-spacing: 0.04em; }
-  .mood { font-size: 16px; opacity: 0.55; text-align: right; font-family: Helvetica, Arial, sans-serif; letter-spacing: 0.06em; }
-  body.night .layer.show { opacity: 0.75; }
+           filter: drop-shadow(0 14px 22px rgba(70,52,34,0.45)) drop-shadow(0 2px 4px rgba(70,52,34,0.35)); }
+  .caption { position: absolute; left: 10%; right: 10%; bottom: 4.5%; text-align: center;
+             font-family: Georgia, "Times New Roman", serif; color: #3a332b; }
+  .title { font-size: 30px; font-style: italic; }
+  .artist { font-size: 19px; opacity: 0.8; margin-top: 6px; font-family: Helvetica, Arial, sans-serif; letter-spacing: 0.05em; }
+  .mood { font-size: 15px; opacity: 0.55; margin-top: 6px; font-family: Helvetica, Arial, sans-serif; letter-spacing: 0.08em; }
+  body.night .layer.show { opacity: 0.6; }
 </style>
 </head>
 <body>
 <div id="a" class="layer"><div class="backdrop"></div><div class="frame"></div>
-  <div class="caption"><div><div class="title"></div><div class="artist"></div></div><div class="mood"></div></div></div>
+  <div class="caption"><div class="title"></div><div class="artist"></div><div class="mood"></div></div></div>
 <div id="b" class="layer"><div class="backdrop"></div><div class="frame"></div>
-  <div class="caption"><div><div class="title"></div><div class="artist"></div></div><div class="mood"></div></div></div>
+  <div class="caption"><div class="title"></div><div class="artist"></div><div class="mood"></div></div></div>
 <script src="art-data.js"></script>
 <script>
 // Art Mode: famous public-domain paintings (images: Wikimedia Commons) chosen by
