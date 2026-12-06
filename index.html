@@ -5,28 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Art Mode</title>
 <style>
-  /* Matte "wall" colour matched to the living-room wall, so the painting looks hung on it. */
+  /* Darker warm "wall" so the screen doesn't glow; painting hangs in a gilded frame with a brass plaque. */
   html, body { margin: 0; height: 100%; background: #0b0a09; overflow: hidden; cursor: none; }
-  .layer { position: absolute; inset: 0; top: 0; left: 0; right: 0; bottom: 0; opacity: 0; transition: opacity 3s ease;
-           background: #cbc2b2; }
+  .layer { position: absolute; top: 0; left: 0; right: 0; bottom: 0; opacity: 0; transition: opacity 3s ease;
+           background: radial-gradient(ellipse at 50% 35%, #8c7a66 0%, #7a6956 55%, #66574a 100%);
+           display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .layer.show { opacity: 1; }
   .backdrop { display: none; }
-  .frame { position: absolute; top: 5%; left: 8%; width: 84%; height: 68%;
-           background-size: contain; background-repeat: no-repeat; background-position: center;
-           filter: drop-shadow(0 14px 22px rgba(70,52,34,0.45)) drop-shadow(0 2px 4px rgba(70,52,34,0.35)); }
-  .caption { position: absolute; left: 10%; right: 10%; bottom: 4%; text-align: center;
-             font-family: Georgia, "Times New Roman", serif; color: #3a332b; }
-  .title { font-size: 30px; font-style: italic; }
-  .artist { font-size: 19px; opacity: 0.8; margin-top: 6px; font-family: Helvetica, Arial, sans-serif; letter-spacing: 0.05em; }
-  .mood { font-size: 15px; opacity: 0.55; margin-top: 6px; font-family: Helvetica, Arial, sans-serif; letter-spacing: 0.08em; }
-  body.night .layer.show { opacity: 0.6; }
+  .frame { display: inline-block; line-height: 0; padding: 20px;
+           background: linear-gradient(135deg, #5c3d16 0%, #b8892f 18%, #e6c66a 30%, #8a6022 48%, #d4ad55 66%, #7a5420 82%, #c9a04a 100%);
+           box-shadow: 0 26px 40px rgba(20,12,4,0.55), 0 6px 10px rgba(20,12,4,0.45),
+                       inset 0 0 0 2px rgba(255,230,160,0.35), inset 0 0 0 6px rgba(60,38,12,0.55); }
+  .frame .lip { display: inline-block; padding: 5px; background: #2b1d0d; box-shadow: inset 0 0 6px rgba(0,0,0,0.8); }
+  .frame img { display: block; max-width: 74vw; max-height: 66vh; }
+  .caption { margin-top: 3.2vh; padding: 10px 34px 11px; text-align: center; border-radius: 3px;
+             background: linear-gradient(180deg, #f0d98c 0%, #c9a14b 45%, #a97f2e 55%, #d9b965 100%);
+             box-shadow: 0 6px 12px rgba(20,12,4,0.5), inset 0 1px 0 rgba(255,245,200,0.8), inset 0 -1px 0 rgba(90,60,15,0.6);
+             font-family: Georgia, "Times New Roman", serif; color: #3d2a0c; max-width: 70vw; }
+  .title { font-size: 24px; font-style: italic; text-shadow: 0 1px 0 rgba(255,240,190,0.6); }
+  .artist { font-size: 15px; margin-top: 3px; font-family: Helvetica, Arial, sans-serif; letter-spacing: 0.08em;
+            text-transform: uppercase; text-shadow: 0 1px 0 rgba(255,240,190,0.6); }
+  .mood { position: absolute; bottom: 2.2vh; left: 0; right: 0; text-align: center; font-size: 13px; color: #d8c8b0;
+          opacity: 0.45; font-family: Helvetica, Arial, sans-serif; letter-spacing: 0.1em; }
+  body.night .layer.show { opacity: 0.55; }
 </style>
 </head>
 <body>
-<div id="a" class="layer"><div class="backdrop"></div><div class="frame"></div>
-  <div class="caption"><div class="title"></div><div class="artist"></div><div class="mood"></div></div></div>
-<div id="b" class="layer"><div class="backdrop"></div><div class="frame"></div>
-  <div class="caption"><div class="title"></div><div class="artist"></div><div class="mood"></div></div></div>
+<div id="a" class="layer"><div class="frame"><div class="lip"><img alt=""></div></div>
+  <div class="caption"><div class="title"></div><div class="artist"></div></div><div class="mood"></div></div>
+<div id="b" class="layer"><div class="frame"><div class="lip"><img alt=""></div></div>
+  <div class="caption"><div class="title"></div><div class="artist"></div></div><div class="mood"></div></div>
 <script src="art-data.js"></script>
 <script>
 // Art Mode: famous public-domain paintings (images: Wikimedia Commons) chosen by
@@ -113,8 +121,7 @@ function show() {
   var img = new Image();
   img.onload = function () {
     var back = front === "a" ? "b" : "a", el = document.getElementById(back);
-    el.querySelector(".backdrop").style.backgroundImage = "url(" + url + ")";
-    el.querySelector(".frame").style.backgroundImage = "url(" + url + ")";
+    el.querySelector("img").src = url;
     el.querySelector(".title").textContent = shortTitle(w.t);
     el.querySelector(".artist").textContent = (w.a || "Unknown artist") + (w.d ? " · " + w.d : "");
     el.querySelector(".mood").textContent = PLACE + (weather ? " · " + weather.temp + "° · " + SKY_LABEL[s] : "") + " · " + part;
