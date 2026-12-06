@@ -177,7 +177,7 @@ if (/still/.test(location.search)) {
 
 // Frame style: ?frame=<style> forces one; otherwise matched to the painting's culture and period.
 var FRAME_STYLES = ["walnut", "gilded", "gallery", "oak", "silver", "japanese"];
-var DEFAULT_FRAME = "japanese";   // owner's choice; "auto" matches frame to each painting
+var DEFAULT_FRAME = "auto";   // "auto" matches the frame to each painting; or force one style
 function frameFor(id, w) {
   var forced = (location.search.match(/[?&]frame=([a-z]+)/) || [])[1];
   if (forced && FRAME_STYLES.indexOf(forced) >= 0) return forced;
