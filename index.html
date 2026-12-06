@@ -192,11 +192,15 @@ function frameFor(id, w) {
   return "walnut";
 }
 
-function show() {
+var shown = [], timer = null;   // history of shown ids, for "previous"
+
+function show(goto) {
   var now = new Date(), part = partOfDay(now), s = sky(weather && weather.code);
   var forced = (location.search.match(/[?&]id=([^&]+)/) || [])[1];
-  var id = forced && ART[forced] && !show.used ? forced : pick(pool(part, s)), w = ART[id];
+  var id = goto && ART[goto] ? goto : forced && ART[forced] && !show.used ? forced : pick(pool(part, s)), w = ART[id];
   show.used = true;
+  if (!goto) { shown.push(id); if (shown.length > 100) shown.shift(); }
+  clearTimeout(timer); timer = setTimeout(show, ROTATE_MS);   // a manual change restarts the 3-minute clock
   var url = "images/" + id + ".jpg";
   var img = new Image();
   img.onload = function () {
@@ -224,9 +228,20 @@ function goFull() {
 document.addEventListener("keydown", goFull);
 document.addEventListener("click", goFull);
 
-fetchWeather(show);
+// Remote control (called by the TV app, and arrow keys in a browser): next / previous painting.
+function artNext() { show(); }
+function artPrev() {
+  if (shown.length < 2) return;
+  shown.pop();
+  show(shown[shown.length - 1]);
+}
+document.addEventListener("keydown", function (e) {
+  if (e.key === "ArrowRight" || e.key === "Enter") artNext();
+  else if (e.key === "ArrowLeft") artPrev();
+});
+
+fetchWeather(function () { show(); });
 setInterval(fetchWeather, WEATHER_MS);
-setInterval(show, ROTATE_MS);
 </script>
 </body>
 </html>
