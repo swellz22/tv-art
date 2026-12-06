@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Art Mode</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0a09; overflow: hidden; cursor: none; }
+  .layer { position: absolute; inset: 0; top: 0; left: 0; right: 0; bottom: 0; opacity: 0; transition: opacity 3s ease; }
+  .layer.show { opacity: 1; }
+  .backdrop { position: absolute; top: -5%; left: -5%; width: 110%; height: 110%;
+              background-size: cover; background-position: center; filter: blur(40px) brightness(0.35) saturate(1.2); }
+  .frame { position: absolute; top: 6%; left: 6%; width: 88%; height: 80%;
+           background-size: contain; background-repeat: no-repeat; background-position: center;
+           filter: drop-shadow(0 20px 40px rgba(0,0,0,0.6)); }
+  .caption { position: absolute; left: 6%; right: 6%; bottom: 4%; display: flex; justify-content: space-between;
+             align-items: flex-end; font-family: Georgia, "Times New Roman", serif; color: rgba(255,250,240,0.85); }
+  .title { font-size: 26px; font-style: italic; }
+  .artist { font-size: 18px; opacity: 0.75; margin-top: 4px; font-family: Helvetica, Arial, sans-serif; letter-spacing: 0.04em; }
+  .mood { font-size: 16px; opacity: 0.55; text-align: right; font-family: Helvetica, Arial, sans-serif; letter-spacing: 0.06em; }
+  body.night .layer.show { opacity: 0.75; }
+</style>
+</head>
+<body>
+<div id="a" class="layer"><div class="backdrop"></div><div class="frame"></div>
+  <div class="caption"><div><div class="title"></div><div class="artist"></div></div><div class="mood"></div></div></div>
+<div id="b" class="layer"><div class="backdrop"></div><div class="frame"></div>
+  <div class="caption"><div><div class="title"></div><div class="artist"></div></div><div class="mood"></div></div></div>
+<script src="art-data.js"></script>
+<script>
+// Art Mode: famous public-domain paintings (Art Institute of Chicago) chosen by
+// Milton Keynes weather (Open-Meteo) and time of day.
+var LAT = 52.04, LON = -0.76, PLACE = "Milton Keynes";
+var ROTATE_MS = 10 * 60 * 1000, WEATHER_MS = 30 * 60 * 1000;
+var weather = null, recent = [], front = "a";
+
+function get(url, cb) {
+  var x = new XMLHttpRequest();
+  x.open("GET", url, true);
+  x.onload = function () { try { cb(JSON.parse(x.responseText)); } catch (e) { cb(null); } };
+  x.onerror = function () { cb(null); };
+  x.send();
+}
+
+function fetchWeather(done) {
+  get("https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON +
+      "&current=weather_code,temperature_2m&daily=sunrise,sunset&timezone=Europe%2FLondon&forecast_days=1",
+      function (d) {
+        if (d && d.current) {
+          weather = { code: d.current.weather_code, temp: Math.round(d.current.temperature_2m),
+                      sunrise: new Date(d.daily.sunrise[0]), sunset: new Date(d.daily.sunset[0]) };
+        }
+        if (done) done();
+      });
+}
+
+function sky(code) {
+  if (code == null) return "cloudy";
+  if (code >= 95) return "storm";
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "snow";
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "rain";
+  if (code === 45 || code === 48) return "fog";
+  if (code === 3) return "cloudy";
+  return "clear";
+}
+
+function partOfDay(now) {
+  var h = now.getHours() + now.getMinutes() / 60;
+  var rise = weather ? weather.sunrise.getHours() + weather.sunrise.getMinutes() / 60 : 7;
+  var set = weather ? weather.sunset.getHours() + weather.sunset.getMinutes() / 60 : 18;
+  if (h < rise - 0.5 || h >= set + 1) return "night";
+  if (h < rise + 1.5) return "morning";
+  if (h >= set - 1) return "evening";
+  return "day";
+}
+
+var SKY_LABEL = { clear: "clear", cloudy: "overcast", fog: "foggy", rain: "rain", storm: "storm", snow: "snow" };
+
+function pool(part, s) {
+  var p = [];
+  function add(m) { p = p.concat(MOODS[m] || []); }
+  if (part === "night") { add("night"); if (s === "snow") add("snow"); if (s === "rain" || s === "storm") add("rain"); }
+  else if (part === "evening") { add("evening"); if (s !== "clear") add(s); }
+  else if (part === "morning") { add("morning"); add(s); }
+  else { add(s); }
+  return p;
+}
+
+function pick(ids) {
+  var fresh = ids.filter(function (i) { return recent.indexOf(i) < 0; });
+  if (!fresh.length) { recent = []; fresh = ids; }
+  var id = fresh[Math.floor(Math.random() * fresh.length)];
+  recent.push(id); if (recent.length > 30) recent.shift();
+  return id;
+}
+
+function show() {
+  var now = new Date(), part = partOfDay(now), s = sky(weather && weather.code);
+  var id = pick(pool(part, s)), w = ART[id];
+  var url = "https://www.artic.edu/iiif/2/" + w.img + "/full/1686,/0/default.jpg";
+  var img = new Image();
+  img.onload = function () {
+    var back = front === "a" ? "b" : "a", el = document.getElementById(back);
+    el.querySelector(".backdrop").style.backgroundImage = "url(" + url + ")";
+    el.querySelector(".frame").style.backgroundImage = "url(" + url + ")";
+    el.querySelector(".title").textContent = w.t;
+    el.querySelector(".artist").textContent = (w.a || "Unknown artist") + (w.d ? " · " + w.d : "");
+    el.querySelector(".mood").textContent = PLACE + (weather ? " · " + weather.temp + "° · " + SKY_LABEL[s] : "") + " · " + part;
+    document.body.className = part === "night" ? "night" : "";
+    el.className = "layer show";
+    document.getElementById(front).className = "layer";
+    front = back;
+  };
+  img.onerror = function () { setTimeout(show, 5000); };
+  img.src = url;
+}
+
+fetchWeather(show);
+setInterval(fetchWeather, WEATHER_MS);
+setInterval(show, ROTATE_MS);
+</script>
+</body>
+</html>
