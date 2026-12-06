@@ -28,7 +28,7 @@
   <div class="caption"><div><div class="title"></div><div class="artist"></div></div><div class="mood"></div></div></div>
 <script src="art-data.js"></script>
 <script>
-// Art Mode: famous public-domain paintings (Art Institute of Chicago) chosen by
+// Art Mode: famous public-domain paintings (images: Wikimedia Commons) chosen by
 // Milton Keynes weather (Open-Meteo) and time of day.
 var LAT = 52.04, LON = -0.76, PLACE = "Milton Keynes";
 var ROTATE_MS = 10 * 60 * 1000, WEATHER_MS = 30 * 60 * 1000;
@@ -94,16 +94,27 @@ function pick(ids) {
   return id;
 }
 
+function shortTitle(t) {
+  var s = t.replace(/,? from the series.*$/i, "").replace(/\s*\((?!The Great Wave)[^)]*\)/g, "").replace(/\s*—\s*1884$/, "");
+  return s || t;
+}
+
+if (/still/.test(location.search)) {
+  var st = document.createElement("style");
+  st.textContent = ".layer { transition: none !important; }";
+  document.head.appendChild(st);
+}
+
 function show() {
   var now = new Date(), part = partOfDay(now), s = sky(weather && weather.code);
   var id = pick(pool(part, s)), w = ART[id];
-  var url = "https://www.artic.edu/iiif/2/" + w.img + "/full/1686,/0/default.jpg";
+  var url = "images/" + id + ".jpg";
   var img = new Image();
   img.onload = function () {
     var back = front === "a" ? "b" : "a", el = document.getElementById(back);
     el.querySelector(".backdrop").style.backgroundImage = "url(" + url + ")";
     el.querySelector(".frame").style.backgroundImage = "url(" + url + ")";
-    el.querySelector(".title").textContent = w.t;
+    el.querySelector(".title").textContent = shortTitle(w.t);
     el.querySelector(".artist").textContent = (w.a || "Unknown artist") + (w.d ? " · " + w.d : "");
     el.querySelector(".mood").textContent = PLACE + (weather ? " · " + weather.temp + "° · " + SKY_LABEL[s] : "") + " · " + part;
     document.body.className = part === "night" ? "night" : "";
