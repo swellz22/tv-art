@@ -4,79 +4,98 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Art Mode</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@1,600&display=swap" rel="stylesheet">
 <style>
-  /* Full-screen painting inside a mitred walnut frame that runs round the TV's edge;
-     brass plaque screwed onto the bottom rail. Sizes in vh so it scales on any screen. */
-  :root { --t: 8.4vh; }            /* side/top rail width, bottom rail width */
+  /* Art Mode: the painting hangs on a wall-coloured background in a frame sized to the painting
+     (several frame styles, chosen per painting or with ?frame=), with a museum wall label at the
+     bottom right of the screen. Sizes are in vh so it scales on any screen. */
   html, body { margin: 0; height: 100%; background: #14110d; overflow: hidden; cursor: none; }
-  /* Wall-coloured background (warm, a little darker than the real wall so the screen doesn't glow);
-     the painting hangs centred in a walnut frame sized to the painting. */
   .layer { position: absolute; top: 0; left: 0; right: 0; bottom: 0; opacity: 0; transition: opacity 3s ease;
-           display: flex; align-items: center; justify-content: center;
+           display: flex; align-items: flex-start; justify-content: center;
            background: radial-gradient(ellipse at 50% 40%, #694b36 0%, #5a3f2d 50%, #463125 100%); }
   .layer.show { opacity: 1; }
-  .art { position: relative; padding: var(--t); line-height: 0; margin-top: -1vh;
-         box-shadow: 0 3.2vh 5vh rgba(45,28,16,0.5), 0 1vh 1.6vh rgba(45,28,16,0.4); }
-  .art img.main { display: block; max-width: calc(90vw - 2 * var(--t)); max-height: calc(90vh - 2 * var(--t)); }
-  /* Frame: uniform-width carved walnut moulding (outer bead, flat carved panel, antique-gilt
-     beaded band, cove, inner slope) round the TV edge, mitred at the corners. */
+
+  /* ---- Frame styles: thickness, moulding profile, beading, grain, mat (passe-partout) ---- */
+  .art { --t: 8.4vh; --mat: 0vh; --matc: transparent; --grain: 0.07;
+         --bead: rgba(40,20,0,0.65); --beadhi: rgba(255,230,160,0.25);
+         --p: #140a05 0%, #24140b 4%, #2e1b10 6%, #5a3a26 12%, #7a553b 14.5%, #4b2f1e 18%, #24140b 21%, #120904 22.5%,
+              #3a2315 24%, #452a1a 40%, #3f2617 56%, #120904 59%, #5c4316 61%, #b8924a 63.5%, #e2c27a 65%, #9a7530 67%,
+              #4a330f 69%, #1a0e07 71%, #4a2e1d 74%, #3a2316 86%, #21130a 100%; }
+  .art.gilded { --t: 9.4vh; --grain: 0.02; --bead: rgba(70,40,0,0.7); --beadhi: rgba(255,240,180,0.6);
+         --p: #3a2608 0%, #8a6420 4%, #d9b45c 8%, #f6e2a0 11%, #b48a35 15%, #5e4012 19%, #c8a04c 24%, #f0d78e 29%,
+              #a07a2c 35%, #6c4c16 40%, #d6b261 46%, #fbecb3 51%, #c29a46 56%, #4e340c 60%, #a98232 62%, #f3dc95 65%,
+              #8d6824 68%, #3a2608 71%, #b88f3e 76%, #e6c97c 84%, #8a6524 93%, #3a2608 100%; }
+  .art.gallery { --t: 2.6vh; --mat: 6.5vh; --matc: #efebe3; --grain: 0; --bead: transparent; --beadhi: transparent;
+         --p: #050505 0%, #2a2a2a 10%, #141414 40%, #0b0b0b 85%, #000 100%; }
+  .art.oak { --t: 3.6vh; --grain: 0.09; --bead: transparent; --beadhi: transparent;
+         --p: #6b4b2a 0%, #b58a58 8%, #caa271 30%, #b88f5e 60%, #9c7446 88%, #5e4123 100%; }
+  .art.silver { --t: 6.4vh; --grain: 0; --bead: rgba(40,40,45,0.55); --beadhi: rgba(255,255,255,0.5);
+         --p: #2a2c30 0%, #8d9198 6%, #e4e7ea 11%, #9fa3a9 17%, #55585e 22%, #b9bdc2 30%, #f2f4f5 40%, #a2a6ab 52%,
+              #5d6066 59%, #c4c8cc 63%, #f7f8f9 65%, #8b8f95 68%, #3b3d42 72%, #8a8e94 80%, #c9ccd0 90%, #5a5d62 100%; }
+  .art.japanese { --t: 1.8vh; --mat: 5.5vh; --matc: #d8ccb0; --grain: 0.12; --bead: transparent; --beadhi: transparent;
+         --p: #1c100a 0%, #3e2416 30%, #2b180e 70%, #140a05 100%; }
+  .art.japanese .matcloth { background:
+         repeating-linear-gradient(45deg, rgba(120,95,50,0.10) 0 0.25vh, transparent 0.25vh 1vh),
+         repeating-linear-gradient(-45deg, rgba(120,95,50,0.10) 0 0.25vh, transparent 0.25vh 1vh), var(--matc); }
+
+  .art { position: relative; padding: calc(var(--t) + var(--mat)); line-height: 0; margin-top: 3.5vh;
+         box-shadow: 0 3.2vh 5vh rgba(30,18,10,0.55), 0 1vh 1.6vh rgba(30,18,10,0.45); }
+  .art .matcloth { position: absolute; top: var(--t); left: var(--t); right: var(--t); bottom: var(--t); background: var(--matc);
+         box-shadow: inset 0 0.5vh 1vh rgba(0,0,0,0.35); }
+  .art img.main { position: relative; display: block; max-width: calc(86vw - 2 * (var(--t) + var(--mat)));
+         max-height: calc(80vh - 2 * (var(--t) + var(--mat))); }
   .rail { position: absolute; z-index: 5; }
   .rail.top, .rail.bottom { left: 0; right: 0; height: var(--t); }
   .rail.left, .rail.right { top: 0; bottom: 0; width: var(--t); }
   .rail.top { top: 0;
     background:
-      repeating-linear-gradient(90deg, rgba(40,20,0,0.65) 0 0.22vh, rgba(255,230,160,0.25) 0.22vh 0.32vh, transparent 0.32vh 0.85vh) 0 64.5% / 100% 5% no-repeat,
-      repeating-linear-gradient(0deg, rgba(0,0,0,0.07) 0 1px, transparent 1px 3px, rgba(255,210,160,0.025) 3px 4px, transparent 4px 7px),
-      linear-gradient(180deg, #140a05 0%, #24140b 4%, #2e1b10 6%, #5a3a26 12%, #7a553b 14.5%, #4b2f1e 18%, #24140b 21%, #120904 22.5%, #3a2315 24%, #452a1a 40%, #3f2617 56%, #120904 59%, #5c4316 61%, #b8924a 63.5%, #e2c27a 65%, #9a7530 67%, #4a330f 69%, #1a0e07 71%, #4a2e1d 74%, #3a2316 86%, #21130a 100%);
+      repeating-linear-gradient(90deg, var(--bead) 0 0.22vh, var(--beadhi) 0.22vh 0.32vh, transparent 0.32vh 0.85vh) 0 64.5% / 100% 5% no-repeat,
+      repeating-linear-gradient(0deg, rgba(0,0,0,var(--grain)) 0 1px, transparent 1px 3px, rgba(255,225,180,calc(var(--grain) / 3)) 3px 4px, transparent 4px 7px),
+      linear-gradient(180deg, var(--p));
     clip-path: polygon(0 0, 100% 0, calc(100% - var(--t)) 100%, var(--t) 100%); }
   .rail.bottom { bottom: 0;
     background:
-      repeating-linear-gradient(90deg, rgba(40,20,0,0.65) 0 0.22vh, rgba(255,230,160,0.25) 0.22vh 0.32vh, transparent 0.32vh 0.85vh) 0 35.5% / 100% 5% no-repeat,
-      repeating-linear-gradient(90deg, rgba(0,0,0,0.12) 0 1px, transparent 1px 5px, rgba(255,210,160,0.035) 5px 6px, transparent 6px 11px),
-      linear-gradient(0deg, #140a05 0%, #24140b 4%, #2e1b10 6%, #5a3a26 12%, #7a553b 14.5%, #4b2f1e 18%, #24140b 21%, #120904 22.5%, #3a2315 24%, #452a1a 40%, #3f2617 56%, #120904 59%, #5c4316 61%, #b8924a 63.5%, #e2c27a 65%, #9a7530 67%, #4a330f 69%, #1a0e07 71%, #4a2e1d 74%, #3a2316 86%, #21130a 100%);
+      repeating-linear-gradient(90deg, var(--bead) 0 0.22vh, var(--beadhi) 0.22vh 0.32vh, transparent 0.32vh 0.85vh) 0 35.5% / 100% 5% no-repeat,
+      repeating-linear-gradient(0deg, rgba(0,0,0,var(--grain)) 0 1px, transparent 1px 3px, rgba(255,225,180,calc(var(--grain) / 3)) 3px 4px, transparent 4px 7px),
+      linear-gradient(0deg, var(--p));
     clip-path: polygon(var(--t) 0, calc(100% - var(--t)) 0, 100% 100%, 0 100%); }
   .rail.left { left: 0;
     background:
-      repeating-linear-gradient(0deg, rgba(40,20,0,0.65) 0 0.22vh, rgba(255,230,160,0.25) 0.22vh 0.32vh, transparent 0.32vh 0.85vh) 64.5% 0 / 5% 100% no-repeat,
-      repeating-linear-gradient(90deg, rgba(0,0,0,0.07) 0 1px, transparent 1px 3px, rgba(255,210,160,0.025) 3px 4px, transparent 4px 7px),
-      linear-gradient(90deg, #140a05 0%, #24140b 4%, #2e1b10 6%, #5a3a26 12%, #7a553b 14.5%, #4b2f1e 18%, #24140b 21%, #120904 22.5%, #3a2315 24%, #452a1a 40%, #3f2617 56%, #120904 59%, #5c4316 61%, #b8924a 63.5%, #e2c27a 65%, #9a7530 67%, #4a330f 69%, #1a0e07 71%, #4a2e1d 74%, #3a2316 86%, #21130a 100%);
+      repeating-linear-gradient(0deg, var(--bead) 0 0.22vh, var(--beadhi) 0.22vh 0.32vh, transparent 0.32vh 0.85vh) 64.5% 0 / 5% 100% no-repeat,
+      repeating-linear-gradient(90deg, rgba(0,0,0,var(--grain)) 0 1px, transparent 1px 3px, rgba(255,225,180,calc(var(--grain) / 3)) 3px 4px, transparent 4px 7px),
+      linear-gradient(90deg, var(--p));
     clip-path: polygon(0 0, 100% var(--t), 100% calc(100% - var(--t)), 0 100%); }
   .rail.right { right: 0;
     background:
-      repeating-linear-gradient(0deg, rgba(40,20,0,0.65) 0 0.22vh, rgba(255,230,160,0.25) 0.22vh 0.32vh, transparent 0.32vh 0.85vh) 35.5% 0 / 5% 100% no-repeat,
-      repeating-linear-gradient(0deg, rgba(0,0,0,0.12) 0 1px, transparent 1px 5px, rgba(255,210,160,0.035) 5px 6px, transparent 6px 11px),
-      linear-gradient(270deg, #140a05 0%, #24140b 4%, #2e1b10 6%, #5a3a26 12%, #7a553b 14.5%, #4b2f1e 18%, #24140b 21%, #120904 22.5%, #3a2315 24%, #452a1a 40%, #3f2617 56%, #120904 59%, #5c4316 61%, #b8924a 63.5%, #e2c27a 65%, #9a7530 67%, #4a330f 69%, #1a0e07 71%, #4a2e1d 74%, #3a2316 86%, #21130a 100%);
+      repeating-linear-gradient(0deg, var(--bead) 0 0.22vh, var(--beadhi) 0.22vh 0.32vh, transparent 0.32vh 0.85vh) 35.5% 0 / 5% 100% no-repeat,
+      repeating-linear-gradient(90deg, rgba(0,0,0,var(--grain)) 0 1px, transparent 1px 3px, rgba(255,225,180,calc(var(--grain) / 3)) 3px 4px, transparent 4px 7px),
+      linear-gradient(270deg, var(--p));
     clip-path: polygon(0 var(--t), 100% 0, 100% 100%, 0 calc(100% - var(--t))); }
-  /* Fine gilt slip where the frame meets the canvas, with a shadow cast onto the painting. */
-  .slip { position: absolute; z-index: 6; top: var(--t); left: var(--t); right: var(--t); bottom: var(--t);
-          box-shadow: inset 0 0 0 0.3vh #a88540, inset 0 0 0 0.45vh #3a2810, inset 0 0.8vh 1.8vh rgba(0,0,0,0.65);
-          pointer-events: none; }
-  /* Engraved brass plaque screwed onto the bottom rail. */
-  .plaque { line-height: normal; position: absolute; z-index: 7; left: 50%; bottom: calc(var(--t) / 2); box-sizing: border-box;
-            transform: translate(-50%, 50%); min-width: 18vh; max-width: 52%; padding: 0.45vh 3vh 0.45vh; text-align: center; border-radius: 0.3vh;
-            background: linear-gradient(180deg, #e9cf86 0%, #c49a48 42%, #a27a2c 58%, #d2ae5e 100%);
-            box-shadow: 0 0.45vh 0.8vh rgba(0,0,0,0.65), inset 0 0.1vh 0 rgba(255,246,205,0.85), inset 0 -0.1vh 0 rgba(80,52,10,0.7),
-                        inset 0 0 0 0.45vh rgba(0,0,0,0), inset 0 0 0 0.5vh rgba(110,75,20,0.55), inset 0 0 0 0.6vh rgba(255,236,180,0.45);
-            color: #33220a; }
-  .plaque::before, .plaque::after { content: ""; position: absolute; top: 50%; width: 0.7vh; height: 0.7vh; margin-top: -0.35vh;
-            border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff1c0 0%, #b08a3a 45%, #5a4010 100%);
-            box-shadow: 0 0.1vh 0.2vh rgba(0,0,0,0.6); }
-  .plaque::before { left: 1vh; } .plaque::after { right: 1vh; }
-  .plaque .title { font-family: "Cinzel", "Trajan Pro", Georgia, serif; font-weight: 600; font-size: 1.25vh; letter-spacing: 0.1em; line-height: 1.25; text-shadow: 0 0.1vh 0 rgba(255,242,200,0.65); }
-  .plaque .artist { font-family: "Cormorant Garamond", Garamond, Georgia, serif; font-style: italic; font-weight: 600; font-size: 1.2vh;
-                    margin-top: -0.05vh; text-shadow: 0 0.1vh 0 rgba(255,242,200,0.6); }
-  .plaque .mood { font-family: "Cinzel", Georgia, serif; font-size: 0.7vh; letter-spacing: 0.2em; margin-top: 0.15vh; opacity: 0.85; }
+  /* Gilt slip (or mat bevel) where the frame meets the picture, casting a shadow onto it. */
+  .slip { position: absolute; z-index: 6; pointer-events: none;
+          top: calc(var(--t) + var(--mat)); left: calc(var(--t) + var(--mat)); right: calc(var(--t) + var(--mat)); bottom: calc(var(--t) + var(--mat));
+          box-shadow: inset 0 0 0 0.3vh #a88540, inset 0 0 0 0.45vh #3a2810, inset 0 0.8vh 1.8vh rgba(0,0,0,0.65); }
+  .art.gallery .slip, .art.japanese .slip { box-shadow: 0 0 0 0.25vh rgba(255,255,255,0.7), 0 0 0 0.35vh rgba(0,0,0,0.25), inset 0 0.3vh 0.8vh rgba(0,0,0,0.35); }
+  .art.oak .slip { box-shadow: inset 0 0 0 0.25vh #2a1a0c, inset 0 0.6vh 1.4vh rgba(0,0,0,0.5); }
+  .art.silver .slip { box-shadow: inset 0 0 0 0.3vh #d9dcdf, inset 0 0 0 0.45vh #2c2e32, inset 0 0.8vh 1.8vh rgba(0,0,0,0.6); }
+
+  /* ---- Museum wall label (matte slate card, bottom right of the screen) ---- */
+  .label { position: absolute; right: 3.2vw; bottom: 3.6vh; z-index: 8; max-width: 28vw; min-width: 18vw;
+           padding: 1.8vh 2.3vh 1.9vh; background: linear-gradient(180deg, #474d55 0%, #3d434a 100%);
+           box-shadow: 0.3vh 0.5vh 1vh rgba(0,0,0,0.45), inset 0 0 0 0.08vh rgba(255,255,255,0.06);
+           color: #f3f4f5; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; line-height: 1.3; text-align: left; }
+  .label .artist, .label .title { font-weight: 700; font-size: 2vh; }
+  .label .title { margin-bottom: 0.9vh; }
+  .label .culture { font-size: 1.6vh; opacity: 0.92; }
+  .label .mood { font-size: 1.35vh; opacity: 0.72; margin-top: 0.7vh; }
+  .label .culture:empty { display: none; }
   body.night .layer.show { opacity: 0.6; }
-  body.night .rail, body.night .plaque, body.night .slip { filter: brightness(0.6); }
 </style>
 </head>
 <body>
-<div id="a" class="layer"><div class="art"><img class="main" alt=""><div class="rail top"></div><div class="rail left"></div><div class="rail right"></div><div class="rail bottom"></div><div class="slip"></div>
-  <div class="plaque"><div class="title"></div><div class="artist"></div><div class="mood"></div></div></div></div>
-<div id="b" class="layer"><div class="art"><img class="main" alt=""><div class="rail top"></div><div class="rail left"></div><div class="rail right"></div><div class="rail bottom"></div><div class="slip"></div>
-  <div class="plaque"><div class="title"></div><div class="artist"></div><div class="mood"></div></div></div></div>
+<div id="a" class="layer"><div class="art"><div class="matcloth"></div><img class="main" alt=""><div class="rail top"></div><div class="rail left"></div><div class="rail right"></div><div class="rail bottom"></div><div class="slip"></div></div>
+  <div class="label"><div class="artist"></div><div class="title"></div><div class="culture"></div><div class="mood"></div></div></div>
+<div id="b" class="layer"><div class="art"><div class="matcloth"></div><img class="main" alt=""><div class="rail top"></div><div class="rail left"></div><div class="rail right"></div><div class="rail bottom"></div><div class="slip"></div></div>
+  <div class="label"><div class="artist"></div><div class="title"></div><div class="culture"></div><div class="mood"></div></div></div>
 <script src="art-data.js"></script>
 <script>
 // Art Mode: famous public-domain paintings (images: Wikimedia Commons) chosen by
@@ -156,6 +175,21 @@ if (/still/.test(location.search)) {
   document.head.appendChild(st);
 }
 
+// Frame style: ?frame=<style> forces one; otherwise matched to the painting's culture and period.
+var FRAME_STYLES = ["walnut", "gilded", "gallery", "oak", "silver", "japanese"];
+function frameFor(id, w) {
+  var forced = (location.search.match(/[?&]frame=([a-z]+)/) || [])[1];
+  if (forced && FRAME_STYLES.indexOf(forced) >= 0) return forced;
+  var c = w.c || "", a = w.a || "", year = parseInt((w.d || "").replace(/[^0-9]/g, " ").trim().split(" ")[0], 10);
+  if (/Japan|China|Korea/.test(c) || /Hokusai|Hiroshige|Kōrin|Korin|Mitsuoki|Utamaro|Hasui|Yoshida/.test(a)) return "japanese";
+  if (/Persia|Mughal|Ottoman|India|Tibet|Byzantium|Egypt/.test(c)) return "gilded";
+  if (year && year < 1800) return "gilded";
+  if (year && year >= 1900) return "gallery";
+  if (/United States|Canada|Australia|Mexico|Brazil|Argentina/.test(c)) return "oak";
+  if (/Russia|Norway|Denmark|Sweden|Finland|Poland|Hungary/.test(c)) return "silver";
+  return "walnut";
+}
+
 function show() {
   var now = new Date(), part = partOfDay(now), s = sky(weather && weather.code);
   var forced = (location.search.match(/[?&]id=([^&]+)/) || [])[1];
@@ -166,8 +200,10 @@ function show() {
   img.onload = function () {
     var back = front === "a" ? "b" : "a", el = document.getElementById(back);
     el.querySelector("img.main").src = url;
-    el.querySelector(".title").textContent = shortTitle(w.t);
-    el.querySelector(".artist").textContent = (w.a || "Unknown artist") + (w.d ? " · " + w.d : "");
+    el.querySelector(".art").className = "art " + frameFor(id, w);
+    el.querySelector(".artist").textContent = w.a || "Unknown artist";
+    el.querySelector(".title").textContent = shortTitle(w.t) + (w.d ? " - " + w.d : "");
+    el.querySelector(".culture").textContent = w.c || "";
     el.querySelector(".mood").textContent = PLACE + (weather ? " · " + weather.temp + "° · " + SKY_LABEL[s] : "") + " · " + part;
     document.body.className = part === "night" ? "night" : "";
     el.className = "layer show";
