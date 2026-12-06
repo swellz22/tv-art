@@ -158,7 +158,9 @@ if (/still/.test(location.search)) {
 
 function show() {
   var now = new Date(), part = partOfDay(now), s = sky(weather && weather.code);
-  var id = pick(pool(part, s)), w = ART[id];
+  var forced = (location.search.match(/[?&]id=([^&]+)/) || [])[1];
+  var id = forced && ART[forced] && !show.used ? forced : pick(pool(part, s)), w = ART[id];
+  show.used = true;
   var url = "images/" + id + ".jpg";
   var img = new Image();
   img.onload = function () {
