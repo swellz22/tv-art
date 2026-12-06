@@ -82,7 +82,7 @@
 // Art Mode: famous public-domain paintings (images: Wikimedia Commons) chosen by
 // Milton Keynes weather (Open-Meteo) and time of day.
 var LAT = 52.04, LON = -0.76, PLACE = "Milton Keynes";
-var ROTATE_MS = 10 * 60 * 1000, WEATHER_MS = 30 * 60 * 1000;
+var ROTATE_MS = 3 * 60 * 1000, WEATHER_MS = 30 * 60 * 1000;
 var weather = null, recent = [], front = "a";
 
 function get(url, cb) {
@@ -141,7 +141,7 @@ function pick(ids) {
   var fresh = ids.filter(function (i) { return recent.indexOf(i) < 0; });
   if (!fresh.length) { recent = []; fresh = ids; }
   var id = fresh[Math.floor(Math.random() * fresh.length)];
-  recent.push(id); if (recent.length > 30) recent.shift();
+  recent.push(id); if (recent.length > 60) recent.shift();
   return id;
 }
 
