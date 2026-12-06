@@ -9,16 +9,17 @@
 <style>
   /* Full-screen painting inside a mitred walnut frame that runs round the TV's edge;
      brass plaque screwed onto the bottom rail. Sizes in vh so it scales on any screen. */
-  :root { --t: 8vh; }            /* side/top rail width, bottom rail width */
+  :root { --t: 8.4vh; }            /* side/top rail width, bottom rail width */
   html, body { margin: 0; height: 100%; background: #14110d; overflow: hidden; cursor: none; }
-  .layer { position: absolute; top: var(--t); left: var(--t); right: var(--t); bottom: var(--t);
-           opacity: 0; transition: opacity 3s ease; background: #1c1814; }
+  /* Wall-coloured background (warm, a little darker than the real wall so the screen doesn't glow);
+     the painting hangs centred in a walnut frame sized to the painting. */
+  .layer { position: absolute; top: 0; left: 0; right: 0; bottom: 0; opacity: 0; transition: opacity 3s ease;
+           display: flex; align-items: center; justify-content: center;
+           background: radial-gradient(ellipse at 50% 40%, #a08a78 0%, #93806f 50%, #806e60 100%); }
   .layer.show { opacity: 1; }
-  .layer img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
-  .layer img.fill { display: none; transform: scale(1.15); filter: blur(4vh) brightness(0.55); }
-  .layer.mat img.main { object-fit: contain; }
-  .layer.mat img.fill { display: block; }
-
+  .art { position: relative; padding: var(--t); line-height: 0; margin-top: -1vh;
+         box-shadow: 0 3.2vh 5vh rgba(45,28,16,0.5), 0 1vh 1.6vh rgba(45,28,16,0.4); }
+  .art img.main { display: block; max-width: calc(90vw - 2 * var(--t)); max-height: calc(90vh - 2 * var(--t)); }
   /* Frame: uniform-width carved walnut moulding (outer bead, flat carved panel, antique-gilt
      beaded band, cove, inner slope) round the TV edge, mitred at the corners. */
   .rail { position: absolute; z-index: 5; }
@@ -53,13 +54,12 @@
           box-shadow: inset 0 0 0 0.3vh #a88540, inset 0 0 0 0.45vh #3a2810, inset 0 0.8vh 1.8vh rgba(0,0,0,0.65);
           pointer-events: none; }
   /* Engraved brass plaque screwed onto the bottom rail. */
-  .plaque { position: absolute; z-index: 7; left: 50%; bottom: 0.65vh; min-height: 6.7vh; box-sizing: border-box;
-            transform: translateX(-50%); min-width: 30vh; max-width: 64vw; padding: 0.7vh 4.8vh 0.65vh; text-align: center; border-radius: 0.3vh;
+  .plaque { line-height: normal; position: absolute; z-index: 7; left: 50%; bottom: 0.65vh; min-height: 6.7vh; box-sizing: border-box;
+            transform: translateX(-50%); min-width: 30vh; max-width: calc(100% - 6vh); padding: 0.55vh 4.8vh 0.5vh; text-align: center; border-radius: 0.3vh;
             background: linear-gradient(180deg, #e9cf86 0%, #c49a48 42%, #a27a2c 58%, #d2ae5e 100%);
             box-shadow: 0 0.45vh 0.8vh rgba(0,0,0,0.65), inset 0 0.1vh 0 rgba(255,246,205,0.85), inset 0 -0.1vh 0 rgba(80,52,10,0.7),
                         inset 0 0 0 0.45vh rgba(0,0,0,0), inset 0 0 0 0.5vh rgba(110,75,20,0.55), inset 0 0 0 0.6vh rgba(255,236,180,0.45);
-            color: #33220a; transition: opacity 1.5s ease; }
-  .plaque.fade { opacity: 0; }
+            color: #33220a; }
   .plaque::before, .plaque::after { content: ""; position: absolute; top: 50%; width: 1vh; height: 1vh; margin-top: -0.5vh;
             border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff1c0 0%, #b08a3a 45%, #5a4010 100%);
             box-shadow: 0 0.1vh 0.2vh rgba(0,0,0,0.6); }
@@ -74,11 +74,10 @@
 </style>
 </head>
 <body>
-<div id="a" class="layer"><img class="fill" alt=""><img class="main" alt=""></div>
-<div id="b" class="layer"><img class="fill" alt=""><img class="main" alt=""></div>
-<div class="rail top"></div><div class="rail left"></div><div class="rail right"></div><div class="rail bottom"></div>
-<div class="slip"></div>
-<div class="plaque fade"><div class="title"></div><div class="artist"></div><div class="mood"></div></div>
+<div id="a" class="layer"><div class="art"><img class="main" alt=""><div class="rail top"></div><div class="rail left"></div><div class="rail right"></div><div class="rail bottom"></div><div class="slip"></div>
+  <div class="plaque"><div class="title"></div><div class="artist"></div><div class="mood"></div></div></div></div>
+<div id="b" class="layer"><div class="art"><img class="main" alt=""><div class="rail top"></div><div class="rail left"></div><div class="rail right"></div><div class="rail bottom"></div><div class="slip"></div>
+  <div class="plaque"><div class="title"></div><div class="artist"></div><div class="mood"></div></div></div></div>
 <script src="art-data.js"></script>
 <script>
 // Art Mode: famous public-domain paintings (images: Wikimedia Commons) chosen by
@@ -154,7 +153,7 @@ function shortTitle(t) {
 
 if (/still/.test(location.search)) {
   var st = document.createElement("style");
-  st.textContent = ".layer, .plaque { transition: none !important; }";
+  st.textContent = ".layer { transition: none !important; }";
   document.head.appendChild(st);
 }
 
@@ -165,22 +164,13 @@ function show() {
   var img = new Image();
   img.onload = function () {
     var back = front === "a" ? "b" : "a", el = document.getElementById(back);
-    var box = el.getBoundingClientRect(), screenRatio = box.width / box.height;
-    var ratio = img.naturalWidth / img.naturalHeight;
-    // Fill the frame for landscape paintings; tall ones are shown whole over a blurred copy of themselves.
-    var cover = ratio / screenRatio > 0.6 && ratio / screenRatio < 1.6;
-    el.querySelector("img.main").src = url; el.querySelector("img.fill").src = url;
-    var plaque = document.querySelector(".plaque");
-    plaque.className = "plaque fade";
-    setTimeout(function () {
-      plaque.querySelector(".title").textContent = shortTitle(w.t);
-      plaque.querySelector(".artist").textContent = (w.a || "Unknown artist") + (w.d ? " · " + w.d : "");
-      plaque.querySelector(".mood").textContent = PLACE + (weather ? " · " + weather.temp + "° · " + SKY_LABEL[s] : "") + " · " + part;
-      plaque.className = "plaque";
-    }, 1500);
+    el.querySelector("img.main").src = url;
+    el.querySelector(".title").textContent = shortTitle(w.t);
+    el.querySelector(".artist").textContent = (w.a || "Unknown artist") + (w.d ? " · " + w.d : "");
+    el.querySelector(".mood").textContent = PLACE + (weather ? " · " + weather.temp + "° · " + SKY_LABEL[s] : "") + " · " + part;
     document.body.className = part === "night" ? "night" : "";
-    el.className = "layer show" + (cover ? "" : " mat");
-    document.getElementById(front).className = document.getElementById(front).className.replace(" show", "");
+    el.className = "layer show";
+    document.getElementById(front).className = "layer";
     front = back;
   };
   img.onerror = function () { setTimeout(show, 5000); };
